@@ -1,31 +1,50 @@
-# Cisco Network Security: Mitigating ARP Spoofing Attacks
+# 🛡️ Cisco Network Security: ARP Spoofing Mitigation
+**Practical Lab: Man-in-the-Middle (MITM) Attack & Defense (DAI/DHCP Snooping)**
 
-![Lab Topology](./image_875c32.png) 
-
-## 📌 Overview
-This project demonstrates a real-world simulation of a **Man-in-the-Middle (MITM)** attack via **ARP Spoofing** and the implementation of robust Layer-2 defense mechanisms on Cisco switches. The lab was designed and tested within the **GNS3** environment using **Kali Linux** as the attack vector.
-
-## 🛠️ Technologies Used
-* **Simulator:** GNS3
-* **OS:** Cisco IOS (IOU), Kali Linux, VPCS
-* **Attack Tool:** Ettercap 0.8.2
-* **Defense Mechanisms:** * DHCP Snooping
-    * Dynamic ARP Inspection (DAI)
-
-## 🚀 Key Features
-- **Attack Phase:** Execution of ARP cache poisoning to intercept traffic between a host (PC1) and the gateway (R1).
-- **Defense Phase:** Configuration of a "Trust/Untrust" model on the switch to validate ARP packets.
-- **Verification:** Real-time monitoring of switch Syslogs to confirm the dropping of malicious ARP frames.
-
-## 📂 Project Structure
-* `/images`: Contains lab topology and verification screenshots.
-* `ARP_Spoofing_Mitigation_Report.pdf`: **[View Full Technical Report](./ARP_Spoofing_Mitigation_Report.pdf)** (Detailed step-by-step documentation).
-
-## 📊 Results
-Successfully mitigated the attack. The switch (IOU1) effectively identified invalid IP-to-MAC mappings and logged `%SW_DAI-4-DHCP_SNOOPING_DENY` events, preventing any unauthorized traffic interception.
-
-## 👨‍💻 Acknowledgment
-Special thanks to **Eng. Abeer Hosni** for the excellent CCNA foundational training that made this practical implementation possible.
+![Cisco](https://img.shields.io/badge/Vendor-Cisco-005A9C?logo=cisco&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Completed-success)
 
 ---
-*Developed as part of a Cybersecurity learning journey.*
+
+## 🌐 Network Topology
+> **"Visualizing the threat and the defense."**
+
+![Lab Topology](./Screenshot%202026-04-24%20202119.png)
+
+---
+
+## 📖 Overview
+This repository contains a full technical simulation of an **ARP Cache Poisoning** attack within a virtualized enterprise environment (**GNS3**). The project demonstrates how to effectively secure Layer-2 networks against intercepting/sniffing attacks using industry-standard Cisco security features.
+
+### 🧪 The Lab Environment
+| Component | Device / Tool | Role |
+| :--- | :--- | :--- |
+| **Attacker** | Kali Linux (Ettercap 0.8.2) | Man-in-the-Middle Host |
+| **Victim** | VPCS (PC1) | Target Host |
+| **Switch** | Cisco IOU (L2) | Security Enforcement Point |
+| **Gateway** | Cisco Router (R1) | Trusted Uplink / DHCP Server |
+
+---
+
+## ⚔️ Attack Phase
+Using **Ettercap**, the attacker broadcasted forged ARP replies to associate their MAC address with the gateway's IP. 
+* **Impact:** Traffic was redirected through the Kali VM, allowing for packet sniffing and sensitive data interception.
+
+---
+
+## 🛡️ Defense & Hardening
+To neutralize the attack, the following protocols were enforced on **IOU1**:
+
+1.  **DHCP Snooping:** Created a secure binding table of legitimate IP/MAC/Port mappings.
+2.  **Dynamic ARP Inspection (DAI):** Intercepted all ARP packets on untrusted ports and validated them against the DHCP Snooping database.
+
+### 📜 Key Configuration Snippet
+```bash
+! Enable Global Security
+ip dhcp snooping
+ip dhcp snooping vlan 1
+
+! Interface Hardening
+interface ethernet 0/0
+ ip dhcp snooping trust
+ ip arp inspection trust
